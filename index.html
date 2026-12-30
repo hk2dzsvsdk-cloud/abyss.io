@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#061522">
+  <title>ABYSS.IO — Dive deeper</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #061522;
+      --panel: rgba(11, 34, 51, .82);
+      --panel-2: rgba(13, 45, 65, .72);
+      --line: rgba(125, 207, 228, .17);
+      --text: #e8f7fb;
+      --muted: #8eacbb;
+      --cyan: #66e4ed;
+      --blue: #45a8e8;
+      --green: #8ee6b2;
+      --gold: #ffd58a;
+      --danger: #ff8a9b;
+      --radius: 22px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text); overflow-x: hidden;
+      background:
+        radial-gradient(ellipse at 18% 0%, rgba(32, 132, 166, .22), transparent 38%),
+        radial-gradient(ellipse at 85% 58%, rgba(18, 83, 133, .2), transparent 38%),
+        linear-gradient(180deg, #071b2a 0%, #061522 48%, #030d18 100%);
+    }
+    body::before, body::after { content:""; position: fixed; inset: 0; pointer-events: none; z-index: -1; }
+    body::before {
+      opacity: .35;
+      background-image: radial-gradient(1px 1px at 12% 18%, #a9f4f3 99%, transparent), radial-gradient(1.5px 1.5px at 73% 24%, #a9f4f3 99%, transparent), radial-gradient(1px 1px at 38% 72%, #a9f4f3 99%, transparent), radial-gradient(1px 1px at 88% 83%, #a9f4f3 99%, transparent), radial-gradient(1px 1px at 55% 46%, #a9f4f3 99%, transparent);
+    }
+    body::after { background: linear-gradient(90deg, transparent, rgba(89, 205, 223, .025), transparent); }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .shell { width: min(1120px, calc(100% - 36px)); margin: 0 auto; padding: 22px 0 34px; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom: 48px; }
+    .brand { display:flex; align-items:center; gap:12px; font-weight:900; letter-spacing:.16em; font-size:15px; }
+    .brand-mark { width:34px; height:34px; border-radius:12px; display:grid; place-items:center; background:linear-gradient(145deg,#65e3e7,#2476a7); color:#062130; box-shadow:0 0 28px rgba(83,218,229,.24); font-size:18px; }
+    .brand small { display:block; font-size:9px; color:var(--muted); letter-spacing:.25em; font-weight:700; margin-top:3px; }
+    .top-stats { display:flex; align-items:center; gap:9px; }
+    .chip { display:inline-flex; align-items:center; gap:7px; padding:8px 12px; border:1px solid var(--line); border-radius:999px; background:rgba(9,31,46,.55); color:#bdd7df; font-size:12px; font-weight:700; white-space:nowrap; }
+    .dot { width:7px; height:7px; border-radius:50%; background:var(--green); box-shadow:0 0 12px var(--green); }
+    .screen { display:none; animation:appear .35s ease both; }
+    .screen.active { display:block; }
+    @keyframes appear { from { opacity:0; transform:translateY(8px) } to { opacity:1; transform:none } }
+    .hero { display:grid; grid-template-columns:1.04fr .96fr; gap:34px; align-items:center; min-height:390px; margin-bottom:34px; }
+    .eyebrow { color:var(--cyan); font-size:11px; letter-spacing:.22em; font-weight:900; text-transform:uppercase; display:flex; align-items:center; gap:9px; }
+    .eyebrow::before { content:""; width:24px; height:1px; background:var(--cyan); box-shadow:0 0 12px var(--cyan); }
+    h1 { font-size:clamp(44px, 7vw, 82px); line-height:.94; letter-spacing:-.065em; margin:17px 0 18px; font-weight:950; }
+    h1 span { color:var(--cyan); text-shadow:0 0 38px rgba(102,228,237,.18); }
+    .hero-copy { max-width:490px; color:#a7c0cc; line-height:1.7; font-size:15px; }
+    .hero-actions { display:flex; gap:12px; flex-wrap:wrap; margin-top:28px; }
+    .btn { border:0; border-radius:14px; padding:14px 19px; font-weight:850; letter-spacing:.01em; transition:transform .16s, filter .16s, border-color .16s; }
+    .btn:hover { transform:translateY(-2px); filter:brightness(1.08); }
+    .btn:active { transform:translateY(0); }
+    .btn-primary { color:#05202c; background:linear-gradient(120deg,#8af0e8,#49c1da); box-shadow:0 9px 28px rgba(56,194,214,.16); }
+    .btn-secondary { color:#d5edf3; border:1px solid var(--line); background:rgba(13,45,65,.66); }
+    .btn-small { padding:10px 14px; font-size:12px; border-radius:11px; }
+    .ocean-art { position:relative; height:340px; border:1px solid rgba(115,210,229,.17); border-radius:28px; overflow:hidden; background:radial-gradient(ellipse at 50% 25%,rgba(55,173,197,.2),transparent 44%),linear-gradient(180deg,rgba(13,65,91,.56),rgba(4,20,33,.52)); box-shadow:inset 0 1px rgba(255,255,255,.04),0 25px 70px rgba(0,0,0,.2); }
+    .ocean-art::before { content:""; position:absolute; width:430px; height:430px; border:1px solid rgba(119,231,236,.13); border-radius:50%; left:50%; top:53%; transform:translate(-50%,-50%); box-shadow:0 0 0 32px rgba(85,201,222,.025),0 0 0 72px rgba(85,201,222,.02); }
+    .sunbeam { position:absolute; top:-80px; left:23%; width:150px; height:390px; transform:rotate(24deg); background:linear-gradient(180deg,rgba(118,235,235,.10),transparent); filter:blur(16px); }
+    .submarine { position:absolute; left:50%; top:47%; transform:translate(-50%,-50%); width:170px; height:78px; border-radius:55% 48% 48% 55%; background:linear-gradient(160deg,#e1c77f,#a8793f 78%); box-shadow:inset -12px -10px 18px rgba(53,34,13,.4),inset 8px 8px 14px rgba(255,238,176,.3),0 17px 30px rgba(0,0,0,.35); animation:float 4s ease-in-out infinite; }
+    .submarine::before { content:""; position:absolute; width:39px; height:39px; border-radius:50%; left:56px; top:14px; background:radial-gradient(circle at 35% 35%,#9af2f2,#267b9b 62%,#143a57); border:6px solid #8a663f; box-shadow:0 0 18px rgba(77,213,225,.42); }
+    .submarine::after { content:""; position:absolute; width:36px; height:23px; left:67px; top:-15px; border:8px solid #ae874d; border-bottom:0; border-radius:20px 20px 0 0; }
+    .tail { position:absolute; left:-24px; top:24px; width:34px; height:30px; background:#a8793f; clip-path:polygon(100% 50%,0 0,12% 50%,0 100%); }
+    .bubble { position:absolute; border:1px solid rgba(151,235,243,.45); border-radius:50%; animation:rise 7s linear infinite; opacity:.5; }
+    .b1{width:7px;height:7px;left:22%;bottom:-10px}.b2{width:12px;height:12px;left:72%;bottom:-20px;animation-delay:2s}.b3{width:5px;height:5px;left:84%;bottom:-10px;animation-delay:4s}.b4{width:9px;height:9px;left:42%;bottom:-20px;animation-delay:1s}
+    @keyframes float { 0%,100%{transform:translate(-50%,-50%) rotate(-2deg)} 50%{transform:translate(-50%,-57%) rotate(2deg)} }
+    @keyframes rise { to { transform:translateY(-390px); opacity:0 } }
+    .art-label { position:absolute; bottom:18px; left:20px; right:20px; display:flex; justify-content:space-between; color:#80a8b8; font-size:10px; font-weight:800; letter-spacing:.16em; text-transform:uppercase; }
+    .mode-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    .mode-card { padding:22px; border:1px solid var(--line); background:linear-gradient(145deg,rgba(14,48,68,.83),rgba(7,28,43,.78)); border-radius:var(--radius); min-height:178px; position:relative; overflow:hidden; }
+    .mode-card.featured { border-color:rgba(102,228,237,.38); box-shadow:inset 0 1px rgba(255,255,255,.035),0 14px 45px rgba(0,0,0,.12); }
+    .mode-card h3 { margin:13px 0 7px; font-size:21px; letter-spacing:-.03em; }
+    .mode-card p { color:var(--muted); font-size:13px; line-height:1.55; max-width:410px; margin:0 0 18px; }
+    .mode-icon { color:var(--cyan); font-size:20px; }
+    .free-tag { position:absolute; top:18px; right:18px; padding:5px 8px; border-radius:99px; background:rgba(142,230,178,.1); color:var(--green); font-size:9px; letter-spacing:.14em; font-weight:900; border:1px solid rgba(142,230,178,.2); }
+    .section-note { margin:18px 4px 0; color:#648493; font-size:11px; line-height:1.6; }
+    .game-top { display:flex; align-items:center; justify-content:space-between; gap:15px; margin:8px 0 18px; }
+    .back-btn { background:transparent; color:var(--muted); border:0; padding:8px 0; font-size:12px; font-weight:800; }
+    .back-btn:hover { color:var(--text); }
+    .progress-wrap { flex:1; max-width:360px; }
+    .progress-caption { display:flex; justify-content:space-between; color:#83a6b5; font-size:10px; font-weight:800; letter-spacing:.12em; margin-bottom:8px; }
+    .progress-track { height:5px; border-radius:9px; background:rgba(132,191,205,.12); overflow:hidden; }
+    .progress-fill { width:0%; height:100%; background:linear-gradient(90deg,#4faee4,#78eee4); border-radius:9px; transition:width .3s ease; }
+    .game-grid { display:grid; grid-template-columns:minmax(0,1fr) 260px; gap:17px; align-items:stretch; }
+    .question-card, .depth-card, .result-card { border:1px solid var(--line); border-radius:var(--radius); background:linear-gradient(145deg,rgba(13,43,61,.9),rgba(6,25,39,.88)); }
+    .question-card { padding:clamp(22px,4vw,36px); min-height:420px; display:flex; flex-direction:column; }
+    .q-meta { display:flex; align-items:center; justify-content:space-between; gap:12px; color:#81a6b5; font-size:10px; letter-spacing:.17em; font-weight:900; text-transform:uppercase; }
+    .timer { display:flex; align-items:center; gap:9px; color:var(--cyan); font-size:13px; font-weight:900; letter-spacing:.08em; }
+    .timer-ring { width:30px; height:30px; border-radius:50%; display:grid; place-items:center; border:2px solid rgba(102,228,237,.27); position:relative; }
+    .timer-ring::after { content:""; position:absolute; inset:-3px; border-radius:50%; border:2px solid transparent; border-top-color:var(--cyan); transform:rotate(var(--timer-rotation,0deg)); }
+    .timer.low { color:var(--danger); }
+    .timer.low .timer-ring { border-color:rgba(255,138,155,.3); }
+    .timer.low .timer-ring::after { border-top-color:var(--danger); }
+    .question-card h2 { font-size:clamp(27px,4vw,42px); letter-spacing:-.045em; line-height:1.1; max-width:680px; margin:42px 0 13px; }
+    .q-sub { margin:0; color:var(--muted); font-size:13px; line-height:1.6; }
+    .answer-form { display:flex; gap:10px; margin-top:auto; padding-top:36px; }
+    .answer-input { min-width:0; flex:1; color:var(--text); background:rgba(1,14,24,.55); border:1px solid rgba(128,197,213,.2); outline:none; border-radius:13px; padding:15px 16px; font-size:15px; transition:border .2s,box-shadow .2s; }
+    .answer-input:focus { border-color:rgba(102,228,237,.7); box-shadow:0 0 0 3px rgba(102,228,237,.08); }
+    .answer-input::placeholder { color:#5f7c8b; }
+    .answer-input:disabled { opacity:.55; }
+    .answer-form .btn { min-width:105px; }
+    .feedback { min-height:22px; margin-top:12px; color:var(--danger); font-size:12px; font-weight:700; }
+    .feedback.success { color:var(--green); }
+    .depth-card { padding:21px 18px; display:flex; flex-direction:column; }
+    .depth-head { color:#83a8b6; font-size:10px; letter-spacing:.17em; font-weight:900; }
+    .depth-number { font-size:30px; font-weight:950; letter-spacing:-.05em; margin:9px 0 3px; }
+    .depth-unit { color:#7695a3; font-size:10px; font-weight:800; letter-spacing:.13em; }
+    .depth-visual { position:relative; margin:22px auto 16px; width:100%; max-width:190px; height:150px; border-radius:14px; overflow:hidden; background:linear-gradient(180deg,rgba(46,156,188,.18),rgba(4,15,28,.76)); border:1px solid rgba(120,209,221,.13); }
+    .depth-visual::before { content:""; position:absolute; inset:0; background:repeating-linear-gradient(180deg,transparent 0 28px,rgba(142,213,220,.08) 29px,transparent 30px); }
+    .depth-fill { position:absolute; left:0; right:0; bottom:0; height:0%; background:linear-gradient(0deg,rgba(61,188,219,.54),rgba(78,187,209,.08)); transition:height .45s ease; }
+    .depth-sub { position:absolute; bottom:var(--sub-y,8px); left:50%; transform:translateX(-50%); font-size:22px; filter:drop-shadow(0 3px 4px #001); transition:bottom .45s ease; }
+    .depth-scale { display:flex; justify-content:space-between; color:#678796; font-size:9px; font-weight:800; }
+    .depth-foot { margin-top:auto; border-top:1px solid var(--line); padding-top:15px; display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .mini-stat span { display:block; color:#668695; font-size:9px; letter-spacing:.1em; font-weight:900; }
+    .mini-stat strong { display:block; margin-top:5px; font-size:16px; }
+    .tier-strip { display:grid; grid-template-columns:repeat(6,1fr); gap:6px; margin-top:16px; }
+    .tier-pill { border:1px solid var(--line); border-radius:9px; padding:8px 4px; text-align:center; background:rgba(8,29,44,.48); }
+    .tier-pill strong { display:block; font-size:12px; }
+    .tier-pill span { color:#6f909f; font-size:8px; letter-spacing:.04em; }
+    .result-screen { max-width:720px; margin:35px auto 0; text-align:center; }
+    .result-card { padding:clamp(25px,5vw,46px); }
+    .result-icon { font-size:36px; margin:7px 0 14px; }
+    .result-card h2 { font-size:clamp(30px,5vw,48px); letter-spacing:-.05em; margin:0 0 8px; }
+    .result-card p { color:var(--muted); line-height:1.6; font-size:13px; }
+    .big-score { color:var(--cyan); font-size:clamp(50px,9vw,76px); line-height:1; font-weight:950; letter-spacing:-.07em; margin:24px 0 6px; text-shadow:0 0 35px rgba(102,228,237,.18); }
+    .score-caption { color:#7e9eac; font-size:10px; letter-spacing:.2em; font-weight:900; }
+    .result-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:27px 0; }
+    .result-stat { padding:15px 8px; border:1px solid var(--line); background:rgba(2,17,28,.35); border-radius:13px; }
+    .result-stat span { display:block; color:#7694a2; font-size:9px; letter-spacing:.1em; font-weight:900; }
+    .result-stat strong { display:block; margin-top:6px; font-size:20px; }
+    .result-actions { display:flex; justify-content:center; flex-wrap:wrap; gap:10px; }
+    .answer-log { text-align:left; margin-top:22px; border-top:1px solid var(--line); padding-top:17px; }
+    .answer-log h4 { color:#7e9dab; font-size:10px; letter-spacing:.15em; margin:0 0 10px; }
+    .log-row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid rgba(125,207,228,.08); font-size:12px; }
+    .log-row span:first-child { color:#a9c2cc; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .log-score { font-weight:900; color:var(--cyan); white-space:nowrap; }
+    .footer { margin-top:30px; text-align:center; color:#587786; font-size:10px; letter-spacing:.07em; line-height:1.7; }
+    .footer strong { color:#7fa8b5; }
+    .hidden { display:none !important; }
+    @media (max-width:760px) {
+      .shell { width:min(100% - 24px, 560px); padding-top:14px; }
+      .topbar { margin-bottom:29px; }
+      .hero { grid-template-columns:1fr; gap:20px; min-height:auto; margin-bottom:22px; }
+      .hero-copy { font-size:14px; }
+      .ocean-art { height:220px; }
+      .submarine { transform:translate(-50%,-50%) scale(.78); }
+      @keyframes float { 0%,100%{transform:translate(-50%,-50%) scale(.78) rotate(-2deg)} 50%{transform:translate(-50%,-57%) scale(.78) rotate(2deg)} }
+      .mode-grid { gap:10px; }
+      .mode-card { padding:17px; min-height:196px; }
+      .mode-card h3 { font-size:18px; }
+      .mode-card p { font-size:12px; }
+      .game-grid { grid-template-columns:1fr; }
+      .question-card { min-height:390px; }
+      .depth-card { display:grid; grid-template-columns:1fr 1fr; gap:10px 16px; align-items:center; padding:15px; }
+      .depth-head { grid-column:1 / -1; }
+      .depth-number { margin:3px 0; }
+      .depth-visual { grid-column:2; grid-row:2 / span 3; height:105px; max-width:120px; margin:0 auto; }
+      .depth-scale { grid-column:2; }
+      .depth-foot { grid-column:1 / -1; margin-top:5px; }
+      .tier-strip { grid-template-columns:repeat(3,1fr); }
+      .question-card h2 { margin-top:33px; }
+    }
+    @media (max-width:420px) {
+      .top-stats .chip:first-child { display:none; }
+      .mode-grid { grid-template-columns:1fr; }
+      .mode-card { min-height:0; }
+      .answer-form { flex-direction:column; }
+      .answer-form .btn { width:100%; }
+      .game-top { align-items:flex-start; }
+      .progress-wrap { max-width:190px; margin-top:8px; }
+      .q-meta { align-items:flex-start; }
+      .result-stats { gap:6px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark">⌁</div><div>ABYSS.IO<small>THINK DEEPER · DIVE FURTHER</small></div></div>
+      <div class="top-stats"><div class="chip"><span class="dot"></span> FREE TO PLAY</div><div class="chip" id="best-chip">BEST&nbsp; <strong id="best-top">0</strong></div></div>
+    </header>
+
+    <section id="home-screen" class="screen active">
+      <div class="hero">
+        <div>
+          <div class="eyebrow">THE OCEAN OF ANSWERS</div>
+          <h1>THINK<br><span>DEEPER.</span></h1>
+          <p class="hero-copy">Один вопрос. Один ответ. Чем реже твой правильный ответ, тем глубже ты погружаешься. Не спеши называть первое, что пришло в голову.</p>
+          <div class="hero-actions"><button class="btn btn-primary" id="quick-start">▼ BEGIN DESCENT</button><button class="btn btn-secondary" id="how-btn">КАК ИГРАТЬ</button></div>
+        </div>
+        <div class="ocean-art" aria-label="Подводная лодка в океане">
+          <div class="sunbeam"></div><div class="submarine"><div class="tail"></div></div>
+          <i class="bubble b1"></i><i class="bubble b2"></i><i class="bubble b3"></i><i class="bubble b4"></i>
+          <div class="art-label"><span>ABYSS EXPLORATION</span><span>DEPTH: UNKNOWN</span></div>
+        </div>
+      </div>
+      <div class="mode-grid">
+        <article class="mode-card">
+          <div class="mode-icon">◷</div><h3>Daily Dive</h3>
+          <p>7 общих вопросов на сегодня. У тебя 25 секунд на каждый ответ.</p>
+          <button class="btn btn-secondary btn-small" id="daily-btn">ИГРАТЬ СЕГОДНЯ</button>
+        </article>
+        <article class="mode-card featured">
+          <span class="free-tag">БЕСПЛАТНО · БЕЗ ЛИМИТА</span>
+          <div class="mode-icon">⌁</div><h3>Unlimited</h3>
+          <p>Бесконечное погружение. После каждых 7 вопросов можешь продолжить без ограничений.</p>
+          <button class="btn btn-primary btn-small" id="unlimited-btn">БЕСКОНЕЧНАЯ ИГРА ↗</button>
+        </article>
+      </div>
+      <p class="section-note" id="home-note">Рекорды сохраняются на этом устройстве. Игра работает без регистрации и оплаты.</p>
+      <div class="footer"><strong>ABYSS.IO</strong> · ORIGINAL FAN-MADE CONCEPT · MADE FOR THE DEEP</div>
+    </section>
+
+    <section id="game-screen" class="screen">
+      <div class="game-top">
+        <button class="back-btn" id="exit-btn">← В МЕНЮ</button>
+        <div class="progress-wrap"><div class="progress-caption"><span id="progress-label">PROMPT 1 OF 7</span><span id="mode-label">UNLIMITED</span></div><div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div></div>
+      </div>
+      <div class="game-grid">
+        <article class="question-card">
+          <div class="q-meta"><span id="category-label">OPEN CATEGORY</span><div class="timer" id="timer"><span class="timer-ring"><span id="timer-number">25</span></span><span>SECONDS</span></div></div>
+          <h2 id="question-text">Name a country with a coastline</h2>
+          <p class="q-sub" id="question-sub">Назови один подходящий ответ. Редкий ответ принесёт больше очков.</p>
+          <form class="answer-form" id="answer-form" autocomplete="off"><input class="answer-input" id="answer-input" type="text" placeholder="Твой ответ..." maxlength="60" aria-label="Твой ответ"><button class="btn btn-primary" id="dive-btn" type="submit">DIVE ↗</button></form>
+          <div class="feedback" id="feedback" aria-live="polite"></div>
+          <div id="after-answer" class="hidden"><button class="btn btn-primary" id="next-btn">ПОГРУЖАТЬСЯ ДАЛЬШЕ ↓</button></div>
+        </article>
+        <aside class="depth-card">
+          <div class="depth-head">YOUR DESCENT</div>
+          <div><div class="depth-number" id="depth-number">0 m</div><div class="depth-unit">CURRENT DIVE DEPTH</div></div>
+          <div class="depth-visual"><div class="depth-fill" id="depth-fill"></div><div class="depth-sub" id="depth-sub">▰</div></div>
+          <div class="depth-scale"><span>0 m</span><span>7,000 m</span></div>
+          <div class="depth-foot"><div class="mini-stat"><span>YOUR SCORE</span><strong id="score-number">0</strong></div><div class="mini-stat"><span>SESSION</span><strong id="session-number">0</strong></div></div>
+        </aside>
+      </div>
+      <div class="tier-strip">
+        <div class="tier-pill"><strong>10</strong><span>PLANKTON</span></div><div class="tier-pill"><strong>15</strong><span>TOO CLEVER</span></div><div class="tier-pill"><strong>30</strong><span>SCHOOLER</span></div><div class="tier-pill"><strong>60</strong><span>RARE</span></div><div class="tier-pill"><strong>85</strong><span>DEEP CUT</span></div><div class="tier-pill"><strong>100</strong><span>ONE IN A KRILLION</span></div>
+      </div>
+    </section>
+
+    <section id="result-screen" class="screen">
+      <div class="result-screen"><div class="result-card">
+        <div class="result-icon">✧</div><div class="eyebrow" style="justify-content:center">DIVE COMPLETE</div>
+        <h2 id="result-title">You made it deeper.</h2><p id="result-copy">Погружение завершено. Посмотри на свой результат.</p>
+        <div class="big-score" id="result-score">0</div><div class="score-caption">TOTAL POINTS</div>
+        <div class="result-stats"><div class="result-stat"><span>DEPTH</span><strong id="result-depth">0 m</strong></div><div class="result-stat"><span>QUESTIONS</span><strong id="result-questions">7</strong></div><div class="result-stat"><span>BEST SCORE</span><strong id="result-best">0</strong></div></div>
+        <div class="result-actions" id="result-actions"><button class="btn btn-primary" id="continue-btn">KEEP DIVING ↓</button><button class="btn btn-secondary" id="home-btn">В МЕНЮ</button></div>
+        <div class="answer-log" id="answer-log"><h4>DIVE LOG</h4><div id="log-list"></div></div>
+      </div></div>
+    </section>
+    <div class="footer" id="global-footer">ABYSS.IO is an independent fan-made browser game. It is not affiliated with Krillion.io.</div>
+  </main>
+
+  <script>
+    // The question bank is intentionally compact and editable. Add more prompts to expand the game.
+    const QUESTIONS = [
+      {category:"GEOGRAPHY", prompt:"Name a country with a coastline", answers:{10:["United States","Canada","Australia","Japan"],15:["Brazil","France","Spain"],30:["Croatia","Greece","Portugal"],60:["Albania","Togo","Suriname"],85:["Djibouti","Comoros"],100:["Iraq"]}},
+      {category:"FOOD", prompt:"Name a noodle dish", answers:{10:["ramen","spaghetti","pad thai"],15:["udon","lasagna"],30:["pho","soba"],60:["khao soi","lagman"],85:["pizzoccheri","spätzle"],100:["suan la fen"]}},
+      {category:"NATURE", prompt:"Name a type of cloud", answers:{10:["cumulus","cirrus","stratus"],15:["nimbus","altostratus"],30:["cumulonimbus","lenticular"],60:["mammatus","noctilucent"],85:["asperitas","pileus"],100:["fluctus"]}},
+      {category:"ANIMALS", prompt:"Name an animal that lives in the ocean", answers:{10:["dolphin","shark","whale"],15:["octopus","sea turtle"],30:["manta ray","seahorse"],60:["narwhal","dugong"],85:["blobfish","leafy seadragon"],100:["vampire squid"]}},
+      {category:"SPORT", prompt:"Name a sport played with a ball", answers:{10:["football","basketball","tennis"],15:["volleyball","golf"],30:["handball","cricket"],60:["polo","pelota"],85:["fistball"," sepak takraw"],100:["pato"]}},
+      {category:"MUSIC", prompt:"Name a musical instrument", answers:{10:["piano","guitar","violin"],15:["drums","flute"],30:["harp","accordion"],60:["theremin","dulcimer"],85:["nyckelharpa","hurdy gurdy"],100:["glass armonica"]}},
+      {category:"FRUIT", prompt:"Name a fruit", answers:{10:["apple","banana","orange"],15:["mango","pear"],30:["passion fruit","persimmon"],60:["dragon fruit","quince"],85:["salak","jabuticaba"],100:["miracle fruit"]}},
+      {category:"CITIES", prompt:"Name a European capital", answers:{10:["Paris","London","Rome"],15:["Madrid","Berlin"],30:["Lisbon","Prague"],60:["Ljubljana","Tallinn"],85:["Vaduz","Podgorica"],100:["Andorra la Vella"]}},
+      {category:"ANIMALS", prompt:"Name a big cat", answers:{10:["lion","tiger","leopard"],15:["jaguar","cheetah"],30:["cougar","snow leopard"],60:["clouded leopard"],85:["Amur leopard"],100:["Sumatran tiger"]}},
+      {category:"SCIENCE", prompt:"Name a planet in our solar system", answers:{10:["Mars","Earth","Jupiter"],15:["Saturn","Venus"],30:["Neptune","Uranus"],60:["Mercury"]}},
+      {category:"TRANSPORT", prompt:"Name a type of public transport", answers:{10:["bus","train","tram"],15:["metro","ferry"],30:["trolleybus","funicular"],60:["cable car","water taxi"],85:["people mover","rack railway"],100:["aerial tramway"]}},
+      {category:"GAMES", prompt:"Name a board game", answers:{10:["chess","monopoly","checkers"],15:["scrabble","clue"],30:["go","backgammon"],60:["carcassonne","azul"],85:["tak","shogi"],100:["hnefatafl"]}},
+      {category:"COUNTRIES", prompt:"Name a landlocked country", answers:{10:["Austria","Switzerland","Mongolia"],15:["Nepal","Hungary"],30:["Bolivia","Laos"],60:["Moldova","Paraguay"],85:["Kyrgyzstan","Eswatini"],100:["Liechtenstein"]}},
+      {category:"BOOKS", prompt:"Name a famous fictional detective", answers:{10:["Sherlock Holmes","Hercule Poirot","Batman"],15:["Miss Marple","Nancy Drew"],30:["Sam Spade","Columbo"],60:["C. Auguste Dupin","Inspector Maigret"],85:["Father Brown","Lord Peter Wimsey"],100:["Inspector Alleyn"]}},
+      {category:"SPACE", prompt:"Name something found in space", answers:{10:["star","planet","asteroid"],15:["comet","galaxy"],30:["nebula","pulsar"],60:["quasar","magnetar"],85:["blazar","kilonova"],100:["rogue planet"]}},
+      {category:"DRINKS", prompt:"Name a hot drink", answers:{10:["tea","coffee","hot chocolate"],15:["espresso","chai"],30:["matcha","rooibos"],60:["salep","mate cocido"],85:["genmaicha","pu erh"],100:["barley tea"]}},
+      {category:"ARCHITECTURE", prompt:"Name a famous type of building", answers:{10:["castle","church","skyscraper"],15:["museum","library"],30:["pagoda","basilica"],60:["stupa","ziggurat"],85:["trullo","yurt"],100:["igloo"]}},
+      {category:"WEATHER", prompt:"Name a type of precipitation", answers:{10:["rain","snow","hail"],15:["sleet","drizzle"],30:["freezing rain","graupel"],60:["virga","diamond dust"],85:["rime","snow pellets"],100:["ice needles"]}},
+      {category:"INVENTIONS", prompt:"Name an invention used in everyday life", answers:{10:["telephone","light bulb","computer"],15:["refrigerator","microwave"],30:["zipper","velcro"],60:["ballpoint pen","barcode"],85:["thermos","fresnel lens"],100:["aeropress"]}},
+      {category:"PLANTS", prompt:"Name a tree", answers:{10:["oak","pine","maple"],15:["birch","willow"],30:["baobab","sequoia"],60:["ginkgo","larch"],85:["araucaria","catalpa"],100:["wollemia"]}}
+    ];
+    const TIERS = [
+      {points:10,name:"Plankton",description:"The familiar answer — a small ripple."},
+      {points:15,name:"Too Clever",description:"A clever pick, but not quite deep."},
+      {points:30,name:"Schooler",description:"A solid answer. You're diving deeper."},
+      {points:60,name:"Rare",description:"Not many players would think of that."},
+      {points:85,name:"Deep Cut",description:"A seriously uncommon answer."},
+      {points:100,name:"One in a Krillion",description:"An extraordinary answer from the deep."}
+    ];
+    const $ = id => document.getElementById(id);
+    let mode = "unlimited", currentQuestion = null, timerId = null, timeLeft = 25;
+    let round = 0, score = 0, sessionScore = 0, totalAnswered = 0, log = [], usedQuestions = [], accepted = false, dailyDate = "";
+    const storage = {
+      get(key, fallback=null) { try { const v=localStorage.getItem(key); return v===null?fallback:JSON.parse(v); } catch { return fallback; } },
+      set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} }
+    };
+    function bestScore(){ return Number(storage.get("abyss_best_unlimited",0))||0; }
+    function updateBestUI(){ $("best-top").textContent=bestScore(); }
+    function dayKey(){ const d=new Date(Date.now()+8*60*60*1000); return `${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,"0")}-${String(d.getUTCDate()).padStart(2,"0")}`; }
+    function norm(s){ return s.toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ß/g,"ss").replace(/[^a-z0-9\u0400-\u04ff\s]/gi," ").replace(/\s+/g," ").trim(); }
+    function seededRandom(seed){ let x=0; for(let i=0;i<seed.length;i++) x=(x*31+seed.charCodeAt(i))>>>0; return ()=>{ x=(x+0x6D2B79F5)>>>0; let t=x; t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; }; }
+    function dailyQuestions(){ const rng=seededRandom(dayKey()); const arr=QUESTIONS.map((_,i)=>i); for(let i=arr.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];} return arr.slice(0,7); }
+    function showScreen(id){ ["home-screen","game-screen","result-screen"].forEach(s=>$(s).classList.toggle("active",s===id)); window.scrollTo({top:0,behavior:"smooth"}); }
+    function stopTimer(){ if(timerId){clearInterval(timerId);timerId=null;} }
+    function begin(modeChoice){
+      stopTimer(); mode=modeChoice; round=0; score=0; sessionScore=0; totalAnswered=0; log=[]; usedQuestions=[]; dailyDate=dayKey();
+      if(mode==="daily"){
+        const done=storage.get("abyss_daily_done","");
+        if(done===dailyDate){ $("home-note").textContent="Ты уже завершил Daily Dive на сегодня. Unlimited по-прежнему доступен без ограничений."; return; }
+        usedQuestions=dailyQuestions();
+      }
+      showScreen("game-screen"); loadQuestion();
+    }
+    function chooseUnlimitedQuestion(){
+      if(usedQuestions.length>=QUESTIONS.length) usedQuestions=[];
+      const available=QUESTIONS.map((_,i)=>i).filter(i=>!usedQuestions.includes(i));
+      const pick=available[Math.floor(Math.random()*available.length)]; usedQuestions.push(pick); return pick;
+    }
+    function loadQuestion(){
+      stopTimer(); accepted=false; timeLeft=25;
+      let idx;
+      if(mode==="daily") idx=usedQuestions[round]; else idx=chooseUnlimitedQuestion();
+      currentQuestion=QUESTIONS[idx];
+      $("category-label").textContent=currentQuestion.category;
+      $("question-text").textContent=currentQuestion.prompt;
+      $("question-sub").textContent="Назови один правильный ответ. Более редкие ответы дают больше очков.";
+      $("progress-label").textContent=`PROMPT ${round+1} OF 7`;
+      $("mode-label").textContent=mode==="daily"?"DAILY DIVE":"UNLIMITED";
+      $("progress-fill").style.width=`${(round/7)*100}%`;
+      $("timer-number").textContent="25"; $("timer").classList.remove("low");
+      $("answer-input").value=""; $("answer-input").disabled=false; if(window.matchMedia("(min-width: 760px)").matches) $("answer-input").focus({preventScroll:true});
+      $("dive-btn").disabled=false; $("dive-btn").textContent="DIVE ↗";
+      $("feedback").textContent=""; $("feedback").className="feedback";
+      $("after-answer").classList.add("hidden"); $("answer-form").classList.remove("hidden");
+      renderStats(); startTimer();
+    }
+    function startTimer(){
+      const started=Date.now();
+      timerId=setInterval(()=>{
+        const elapsed=(Date.now()-started)/1000; timeLeft=Math.max(0,25-elapsed);
+        const secs=Math.ceil(timeLeft); $("timer-number").textContent=secs;
+        $("timer-ring").style.setProperty("--timer-rotation",`${(25-timeLeft)/25*360}deg`);
+        $("timer").classList.toggle("low",secs<=7);
+        if(timeLeft<=0){stopTimer(); timeExpired();}
+      },100);
+    }
+    function findAnswer(raw){
+      const answer=norm(raw); if(!answer) return null;
+      for(const [points,answers] of Object.entries(currentQuestion.answers)){
+        for(const candidate of answers){ if(norm(candidate)===answer) return {points:Number(points),answer:candidate}; }
+      }
+      return null;
+    }
+    function submitAnswer(e){
+      e?.preventDefault(); if(accepted) return;
+      const raw=$("answer-input").value.trim();
+      if(!raw){ $("feedback").textContent="Сначала введи ответ."; return; }
+      const found=findAnswer(raw);
+      if(!found){ $("feedback").textContent="No echo — этот ответ пока не распознан. Попробуй другой!"; return; }
+      finishQuestion(found.points,found.answer,false);
+    }
+    function finishQuestion(points,answer,timeout){
+      if(accepted) return; accepted=true; stopTimer();
+      const tier=TIERS.find(t=>t.points===points);
+      score+=points; sessionScore+=points; totalAnswered++;
+      log.push({question:currentQuestion.prompt,answer:answer||"—",points,tier:tier?tier.name:"Miss"});
+      $("answer-input").disabled=true; $("dive-btn").disabled=true;
+      $("answer-form").classList.add("hidden"); $("after-answer").classList.remove("hidden");
+      if(points===0){ $("feedback").textContent=timeout ? "Время вышло. В этот раз без очков — продолжим погружение." : "No echo. Ответ не распознан — в этот раз без очков."; $("feedback").className="feedback"; $("next-btn").textContent="СЛЕДУЮЩИЙ ВОПРОС ↓"; }
+      else { $("feedback").textContent=`${tier.name.toUpperCase()} · +${points} POINTS · ${answer}`; $("feedback").className="feedback success"; $("next-btn").textContent="ПОГРУЖАТЬСЯ ДАЛЬШЕ ↓"; }
+      renderStats();
+    }
+    function timeExpired(){
+      if(accepted)return;
+      const typed=$("answer-input").value.trim(); const found=findAnswer(typed);
+      if(found){ finishQuestion(found.points,found.answer,false); }
+      else { finishQuestion(0,typed,true); }
+    }
+    function renderStats(){
+      $("score-number").textContent=score; $("session-number").textContent=sessionScore;
+      const depth=score*10; $("depth-number").textContent=`${depth.toLocaleString("en-US")} m`;
+      $("depth-fill").style.height=`${Math.min(100,depth/7000*100)}%`;
+      $("depth-sub").style.setProperty("--sub-y",`${Math.min(112,8+depth/7000*112)}px`);
+    }
+    function nextQuestion(){
+      if(!accepted)return;
+      round++;
+      if(mode==="daily" && round>=7){finishDive(false);return;}
+      if(mode==="unlimited" && round>=7){finishDive(true);return;}
+      loadQuestion();
+    }
+    function finishDive(canContinue){
+      stopTimer();
+      const previous=bestScore(); const updated=Math.max(previous,sessionScore); storage.set("abyss_best_unlimited",updated); updateBestUI();
+      if(mode==="daily") storage.set("abyss_daily_done",dailyDate);
+      $("result-title").textContent=canContinue?"Checkpoint reached.":"You made it deeper.";
+      $("result-copy").textContent=canContinue?"Семь вопросов позади. Твоё погружение не обязано заканчиваться — продолжай сколько захочешь.":"Ежедневное погружение завершено. Завтра тебя ждут новые вопросы.";
+      $("result-score").textContent=sessionScore;
+      $("result-depth").textContent=`${(sessionScore*10).toLocaleString("en-US")} m`;
+      $("result-questions").textContent=totalAnswered;
+      $("result-best").textContent=updated;
+      $("continue-btn").classList.toggle("hidden",!canContinue);
+      $("home-btn").textContent="В МЕНЮ";
+      $("log-list").innerHTML=log.slice(-7).map((item,i)=>`<div class="log-row"><span>${escapeHtml(item.question)} — ${escapeHtml(item.answer)}</span><span class="log-score">+${item.points}</span></div>`).join("");
+      $("progress-fill").style.width="100%";
+      showScreen("result-screen");
+    }
+    function continueDive(){
+      round=0; score=0; log=[]; // The session score remains cumulative; each checkpoint shows the latest seven prompts.
+      showScreen("game-screen"); loadQuestion();
+    }
+    function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+    function goHome(){stopTimer();showScreen("home-screen");updateBestUI();}
+    function showHow(){
+      alert("КАК ИГРАТЬ\n\n1. Прочитай категорию.\n2. У тебя есть 25 секунд, чтобы ввести один правильный ответ.\n3. Редкие ответы дают больше очков: от 10 до 100.\n4. Каждое очко = 10 метров погружения.\n5. В Unlimited после каждых 7 вопросов можно продолжать бесконечно.\n\nВажно: это первая офлайн-версия с небольшой собственной базой ответов. Она пока не проверяет ответы через интернет и не имеет глобального рейтинга.");
+    }
+    $("answer-form").addEventListener("submit",submitAnswer);
+    $("next-btn").addEventListener("click",nextQuestion);
+    $("daily-btn").addEventListener("click",()=>begin("daily"));
+    $("unlimited-btn").addEventListener("click",()=>begin("unlimited"));
+    $("quick-start").addEventListener("click",()=>begin("unlimited"));
+    $("how-btn").addEventListener("click",showHow);
+    $("exit-btn").addEventListener("click",goHome);
+    $("home-btn").addEventListener("click",goHome);
+    $("continue-btn").addEventListener("click",continueDive);
+    updateBestUI();
+  </script>
+</body>
+</html>
